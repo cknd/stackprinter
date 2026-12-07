@@ -172,6 +172,10 @@ configure_logger("some_logger")
 ```
 See [demo_logging.py](https://github.com/cknd/stackprinter/blob/master/demo_logging.py) for a runnable example.
 
+Run it now, within your browser:
+
+[![Run logging example on env.now](https://env.now/badges/run-now.svg)](https://env.now/bash+python/gh/cknd/stackprinter?entrypoint=demo_logging.py)
+
 ## Printing the current call stack
 To see your own thread's current call stack, call `show` or `format` anywhere outside of exception handling.
 
