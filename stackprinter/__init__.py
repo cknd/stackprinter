@@ -35,25 +35,26 @@ def format(thing=None, **kwargs):
         ```
         try:
             something()
-        except:
-            logger.err(stackprinter.format(**kwargs))
+        except Exception:
+            logger.error(stackprinter.format(**kwargs))
         ```
 
     Explicitly pass an exception (or a triple as returned by `sys.exc_info()`)
     to handle that particular exception anywhere, also outside an except block.
         ```
+        last_exc = None
         try:
             something()
         except Exception as e:
             last_exc = e
 
         if last_exc:
-            logger.err(stackprinter.format(last_exc, **kwargs))
+            logger.error(stackprinter.format(last_exc, **kwargs))
         ```
 
     Pass a frame object to see the call stack leading up to that frame:
         ```
-        stack = stackprinter.format(sys._getframe(2), **kwargs))
+        stack = stackprinter.format(sys._getframe(2), **kwargs)
         ```
 
     Pass a thread object to see its current call stack:
@@ -61,7 +62,7 @@ def format(thing=None, **kwargs):
         thread = threading.Thread(target=something)
         thread.start()
         # (...)
-        stack = stackprinter.format(thread, **kwargs))
+        stack = stackprinter.format(thread, **kwargs)
         ```
 
     Note:
