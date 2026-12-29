@@ -58,7 +58,7 @@ TypeError: unsupported operand type(s) for +: 'int' and 'str'
 ```
 I rarely use this locally instead of a real debugger, but it helps me sleep when my code runs somewhere where the only debug tool is a log file (though it's not a fully-grown [error monitoring system](https://sentry.io/welcome/)).
 
-By default, it tries to be somewhat polite about screen space, showing only a few source lines & the function header, and only the variables _that appear in those lines_, and using only (?) 500 characters per variable. You can [configure](https://github.com/cknd/stackprinter/blob/master/stackprinter/__init__.py#L28-L149) exactly how verbose things should be.
+By default, it tries to be somewhat polite about screen space, showing only a few source lines & the function header, and only the variables _that appear in those lines_, and using only (?) 500 characters per variable. You can [configure](https://github.com/cknd/stackprinter/blob/master/stackprinter/__init__.py#L28-L158) exactly how verbose things should be.
 
 It outputs plain text normally, which is good for log files. There's also a color mode for some reason 🌈, with a few different color schemes for light and dark backgrounds. (The colors [track different variables](https://medium.com/@brianwill/making-semantic-highlighting-useful-9aeac92411df) instead of the language syntax.)
 
@@ -74,7 +74,7 @@ import stackprinter
 stackprinter.set_excepthook(style='darkbg2')  # for jupyter notebooks try style='lightbg'
 ```
 ## Option 2: Call it selectively during exception handling
-For more control, call [`show()`](https://github.com/cknd/stackprinter/blob/master/stackprinter/__init__.py#L166-L183) or [`format()`](https://github.com/cknd/stackprinter/blob/master/stackprinter/__init__.py#L28-L149) inside an `except` block. `show()` prints to stderr, `format()` returns a string, for custom logging.
+For more control, call [`show()`](https://github.com/cknd/stackprinter/blob/master/stackprinter/__init__.py#L175-L186) or [`format()`](https://github.com/cknd/stackprinter/blob/master/stackprinter/__init__.py#L28-L158) inside an `except` block. `show()` prints to stderr, `format()` returns a string, for custom logging.
 
 ```python
 try:
@@ -108,7 +108,20 @@ except RuntimeError as exc:
                            truncate_vals=9001,
                            style="darkbg2")
 ```
-For all the options [see the docstring of `format()`](https://github.com/cknd/stackprinter/blob/master/stackprinter/__init__.py#L28-L149).
+Use `preprocess_value` to change how a value is displayed. For example, to omit a key from a dictionary while keeping its other entries visible:
+
+```python
+def without_token(value):
+    if isinstance(value, dict):
+        return {key: item for key, item in value.items() if key != "token"}
+    return value
+
+stackprinter.set_excepthook(preprocess_value=without_token)
+```
+
+The callback receives each visible variable as a whole. This example only filters top-level keys. Source lines and exception messages may still contain sensitive data.
+
+For all the options [see the docstring of `format()`](https://github.com/cknd/stackprinter/blob/master/stackprinter/__init__.py#L28-L158).
 
 ## Option 3: Integrate with the standard `logging` module
 
@@ -205,7 +218,7 @@ That would give you colorful tracebacks automatically every time, even in the RE
 
 # Docs
 
-For now, the documentation consists only of some fairly detailed docstrings, [e.g. those of `format()`](https://github.com/cknd/stackprinter/blob/master/stackprinter/__init__.py#L28-L149)
+For now, the documentation consists only of some fairly detailed docstrings, [e.g. those of `format()`](https://github.com/cknd/stackprinter/blob/master/stackprinter/__init__.py#L28-L158)
 
 # Caveats
 

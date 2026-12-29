@@ -1,6 +1,6 @@
 import os
 
-from stackprinter.extraction import UnresolvedAttribute
+from stackprinter.extraction import CensoredVariable, UnresolvedAttribute
 from stackprinter.utils import inspect_callable
 
 try:
@@ -14,7 +14,7 @@ MAXLEN_DICT_KEY_REPR = 25  # truncate dict keys to this nr of characters
 # (but how to extend it for e.g. custom np array printing?)
 
 def format_value(value, indent=0, truncation=None, wrap=60,
-                 max_depth=2, depth=0):
+                 max_depth=2, depth=0, preprocess_value=None):
     """
     Stringify some object
 
@@ -37,6 +37,9 @@ def format_value(value, indent=0, truncation=None, wrap=60,
     depth: int
         current nesting level
 
+    preprocess_value: callable
+        transform the displayed variable as a whole before formatting it
+
     Returns
     ---
     string
@@ -45,11 +48,19 @@ def format_value(value, indent=0, truncation=None, wrap=60,
     if depth > max_depth:
         return '...'
 
+    if preprocess_value is not None and not isinstance(value, (CensoredVariable, UnresolvedAttribute)):
+        try:
+            value = preprocess_value(value)
+        except Exception:
+            # A failed redaction must not expose the value or the callback error.
+            value = CensoredVariable()
+
     if isinstance(value, UnresolvedAttribute):
         reason = "# %s" % (value.exc_type)
         val_tpl = reason + "\n%s = %s"
         lastval_str = format_value(value.last_resolvable_value,
-                                   truncation=truncation, indent=3, depth=depth+1)
+                                   truncation=truncation, indent=3, depth=depth+1,
+                                   preprocess_value=preprocess_value)
         val_str = val_tpl % (value.last_resolvable_name, lastval_str)
         indent = 10
 

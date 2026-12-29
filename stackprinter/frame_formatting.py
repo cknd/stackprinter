@@ -24,7 +24,8 @@ class FrameFormatter():
     def __init__(self, source_lines=5, source_lines_after=1,
                  show_signature=True, show_vals='like_source',
                  truncate_vals=500, line_wrap: int = 60,
-                 suppressed_paths=None, suppressed_vars=None):
+                 suppressed_paths=None, suppressed_vars=None,
+                 preprocess_value=None):
         """
         Formatter for single frames.
 
@@ -90,6 +91,9 @@ class FrameFormatter():
         self.line_wrap = line_wrap
         self.suppressed_paths = suppressed_paths
         self.suppressed_vars = suppressed_vars
+        if preprocess_value is not None and not callable(preprocess_value):
+            raise TypeError("preprocess_value must be callable or None")
+        self.preprocess_value = preprocess_value
 
     def __call__(self, frame, lineno=None):
         """
@@ -176,13 +180,15 @@ class FrameFormatter():
         msg += self.sep_source_below
         return msg
 
+    def _format_value(self, name, value):
+        return format_value(value, indent=len(name) + self.var_indent + 3,
+                            truncation=self.truncate_vals, wrap=self.line_wrap,
+                            preprocess_value=self.preprocess_value)
+
     def _format_assignments(self, assignments):
         msgs = []
         for name, value in assignments.items():
-            val_str = format_value(value,
-                                   indent=len(name) + self.var_indent + 3,
-                                   truncation=self.truncate_vals,
-                                   wrap=self.line_wrap)
+            val_str = self._format_value(name, value)
             assign_str = self.val_tpl % (name, val_str)
             msgs.append(assign_str)
         if len(msgs) > 0:
@@ -335,10 +341,7 @@ class ColorfulFrameFormatter(FrameFormatter):
     def _format_assignments(self, assignments, colormap):
         msgs = []
         for name, value in assignments.items():
-            val_str = format_value(value,
-                                   indent=len(name) + self.var_indent + 3,
-                                   truncation=self.truncate_vals,
-                                   wrap=self.line_wrap)
+            val_str = self._format_value(name, value)
             assign_str = self.val_tpl % (name, val_str)
             hue, sat, val, bold = colormap.get(name, self.colors['var_invisible'])
             clr_str = get_ansi_tpl(hue, sat, val, bold) % assign_str

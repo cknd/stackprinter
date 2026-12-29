@@ -138,6 +138,15 @@ def format(thing=None, **kwargs):
         Example:
         `suppressed_vars=[r".*password.*",  r"certainobject\.certainproperty"]`
 
+    preprocess_value: callable or None
+        Transform each visible variable before printing it. The callable takes
+        the value and returns its replacement. Containers are passed as a
+        whole. Return a copy to avoid changing the live object.
+        For failed attribute lookups, the last resolved value is passed in.
+        Variables hidden by `suppressed_vars` are skipped. If the callable
+        raises an exception, the value is shown as `*****`.
+        Source code and exception messages are unchanged.
+
     reverse: bool
         List the innermost frame first.
 
